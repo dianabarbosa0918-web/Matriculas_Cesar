@@ -164,7 +164,7 @@
         <div class="panel-head"><span class="num">2</span><h2>Timbre vehicular</h2></div>
         <div class="panel-body">
           <label class="field">
-            <span class="lab">Fecha de factura <span class="hint">(define meses y días)</span></span>
+            <span class="lab">Fecha de factura <span class="hint">(define los meses a matricular)</span></span>
             <input type="date" id="fecha">
           </label>
           <div class="row2">
@@ -172,13 +172,9 @@
               <span class="lab">Meses a matricular <span class="auto">auto</span></span>
               <div class="ro-val" id="meses">—</div>
             </div>
-            <div class="readout">
-              <span class="lab">Días a matricular <span class="auto">auto</span></span>
-              <div class="ro-val" id="dias">—</div>
-            </div>
           </div>
           <div class="pill" id="rangoPill">Rango: —</div>
-          <p class="note">Todo se calcula con la <b>fecha de factura</b>: los días que faltan del mes (contando el día de la factura) y los meses que restan hasta diciembre. El rango y el % del timbre salen del valor antes de impuesto.</p>
+          <p class="note">Todo se calcula con la <b>fecha de factura</b>: solo se tienen en cuenta los <b>meses</b>, sin fracciones de día. El mes de la factura cuenta completo; por ejemplo, si se factura el 31 de julio, se cuentan julio, agosto, septiembre, octubre, noviembre y diciembre (6 meses). El rango y el % del timbre salen del valor antes de impuesto.</p>
           <div class="soat-hint" id="descuentoHint" style="border-color:var(--accent);background:var(--teal-soft);color:var(--accent-2)">
             <span class="ico" style="background:var(--accent)">%</span>
             <span>En el <b>CESAR</b> hay descuento del <b>15%</b> en GOBERNACIÓN hasta el <b>31 de julio de 2026</b>. Se aplica automáticamente al timbre según la fecha de factura.</span>
@@ -218,7 +214,6 @@
           <div class="sub" style="margin-top:14px">Timbre vehicular</div>
           <div class="lineitem"><span class="k">Valor anual <small id="rTimbrePct"></small></span><span class="v" id="rTimbreBase">—</span></div>
           <div class="lineitem"><span class="k">Valor por fracción de meses <small id="rMesesDet"></small></span><span class="v" id="rTimbreMeses">—</span></div>
-          <div class="lineitem"><span class="k">Valor por fracción de días <small id="rDiasDet"></small></span><span class="v" id="rTimbreDias">—</span></div>
           <div class="lineitem" id="rowDescuento" style="display:none"><span class="k">Descuento Gobernación <small id="rDescuentoDet"></small></span><span class="v" id="rDescuento">—</span></div>
           <div class="lineitem highlight"><span class="k"><b>Valor final timbre (Impuestos)</b></span><span class="v" id="rTimbreFinal">—</span></div>
 
@@ -229,6 +224,7 @@
           <div class="total sin">
             <span class="lbl">Valor total matrícula sin SOAT</span>
             <div class="amt" id="rTotalSin">—</div>
+            <div class="subtitle" style="margin-top:2px;font-size:12px;letter-spacing:.12em">Valor aproximado</div>
           </div>
           <div class="soat-hint" id="soatHint">
             <span class="ico">＋</span>
@@ -236,7 +232,10 @@
           </div>
           <div class="total con" id="boxCon" style="display:none">
             <span class="lbl">Valor total matrícula incluido SOAT <span id="rSoatLbl" style="text-transform:none;letter-spacing:0;font-weight:500"></span></span>
+            <div class="subtitle" style="margin-top:2px; font-size:12px; letter-spacing:.12em; color:white;">
+    Valor aproximado</div>
             <div class="amt"><em id="rTotalCon">—</em></div>
+
           </div>
         </div>
       </div>
@@ -344,12 +343,10 @@
     var d = $('fecha').valueAsDate;
     if(!d){ return; }
     // usar componentes UTC para evitar desfase de zona horaria del input date
-    var y=d.getUTCFullYear(), m=d.getUTCMonth(), day=d.getUTCDate();
-    var meses = 12 - (m+1);                 // meses restantes del año
-    var dias  = daysInMonth(y,m) - day + 1; // días restantes del mes, incluyendo el día de matrícula
-    if(meses<0) meses=0; if(dias<0) dias=0;
+    var y=d.getUTCFullYear(), m=d.getUTCMonth();
+    var meses = 12 - m;                     // meses restantes del año, incluyendo el mes de la factura completo
+    if(meses<0) meses=0;
     $('meses').textContent = meses;
-    $('dias').textContent  = dias;
   }
   setMesesDiasFromDate();
 
@@ -366,14 +363,11 @@
     for(var i=0;i<RANGOS.length;i++){ if(sinIva<=RANGOS[i].max){ rango=RANGOS[i]; break; } }
 
     var meses = parseFloat($('meses').textContent)||0;
-    var dias  = parseFloat($('dias').textContent)||0;
 
     var baseAnual   = sinIva * rango.pct;          // F14
     var mensual     = baseAnual/12;                // I10
-    var diario      = mensual/30;                  // I12
     var porMeses    = mensual*meses;               // I11
-    var porDias     = diario*dias;                 // I12*B16
-    var timbreBruto = porMeses + porDias;          // I14 antes de descuento
+    var timbreBruto = porMeses;                    // I14 antes de descuento
 
     // Descuento vigente del 15% en Gobernación (Cesar) según fecha de factura
     var fechaFactura = $('fecha').valueAsDate;
@@ -403,8 +397,6 @@
     $('rTimbreBase').textContent= money(baseAnual);
     $('rMesesDet').textContent  = meses+" mes(es) × "+money(mensual);
     $('rTimbreMeses').textContent=money(porMeses);
-    $('rDiasDet').textContent   = dias+" día(s) × "+money(diario);
-    $('rTimbreDias').textContent= money(porDias);
     if(aplicaDescuento){
       $('rowDescuento').style.display = "";
       $('rDescuentoDet').textContent = "("+(DESCUENTO_GOBERNACION.pct*100)+"% hasta 31/jul/2026)";
@@ -458,5 +450,3 @@
 
  
 
-
- 
