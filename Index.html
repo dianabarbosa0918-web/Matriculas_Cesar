@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liquidación de Matrículas · Seccional Cesar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3efe6;
+    --paper-2:#faf7f0;
+    --ink:#1b1a16;
+    --ink-soft:#5a564c;
+    --line:#d8d1c2;
+    --line-soft:#e7e1d4;
+    --accent:#0d5a52;
+    --accent-2:#0a4a43;
+    --amber:#b8541a;
+    --amber-soft:#fbeee2;
+    --teal-soft:#e3efec;
+    --shadow:0 1px 0 rgba(0,0,0,.03), 0 14px 40px -22px rgba(27,26,22,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:"Hanken Grotesk",sans-serif;-webkit-font-smoothing:antialiased}
+  body{
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(13,90,82,.06), transparent 60%),
+      radial-gradient(110% 70% at 0% 100%, rgba(184,84,26,.05), transparent 55%),
+      var(--paper);
+    min-height:100vh;padding:28px 18px 60px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  /* Header */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
+    border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:26px}
+  .brand .kicker{font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .brand h1{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(28px,4vw,40px);line-height:1.02;letter-spacing:-.01em;margin-top:6px}
+  .brand h1 em{font-style:italic;color:var(--amber)}
+  .stamp{font-family:"Geist Mono",monospace;font-size:16px;color:var(--ink-soft);text-align:right;line-height:1.45}
+  .stamp b{color:var(--ink);font-size:23px;display:inline-block;margin-top:3px}
+
+  .grid{display:grid;grid-template-columns:1fr 0.92fr;gap:24px;align-items:start}
+  @media (max-width:860px){.grid{grid-template-columns:1fr}}
+
+  /* Panels */
+  .panel{background:var(--paper-2);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .panel + .panel{margin-top:20px}
+  .panel-head{display:flex;align-items:center;gap:11px;padding:16px 20px;border-bottom:1px solid var(--line-soft);background:linear-gradient(var(--paper-2),rgba(243,239,230,.4))}
+  .panel-head .num{font-family:"Geist Mono",monospace;font-size:15px;font-weight:600;color:#fff;background:var(--accent);width:30px;height:30px;border-radius:8px;display:grid;place-items:center}
+  .panel-head h2{font-family:"Fraunces",serif;font-size:22px;font-weight:600;letter-spacing:-.01em}
+  .panel-body{padding:18px 20px 22px}
+
+  label.field{display:block;margin-bottom:18px}
+  label.field:last-child{margin-bottom:0}
+  .lab{display:block;font-size:16px;font-weight:600;color:var(--ink-soft);margin-bottom:8px;letter-spacing:.01em}
+  .lab .hint{font-weight:400;color:var(--ink-soft);opacity:.75}
+
+  input[type=number],input[type=date],select{
+    width:100%;font-family:"Geist Mono",monospace;font-size:18px;color:var(--ink);
+    background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+    transition:border-color .15s, box-shadow .15s; outline:none;
+  }
+  select{font-family:"Hanken Grotesk",sans-serif;font-weight:500;cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml;charset=US-ASCII,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%235a564c' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,90,82,.13)}
+  .big-input input{font-size:23px;font-weight:600;padding:14px 15px}
+
+  .readout{}
+  .readout .auto{font-family:"Geist Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--accent);padding:2px 7px;border-radius:6px;font-weight:600;vertical-align:middle;margin-left:4px}
+  .ro-val{font-family:"Geist Mono",monospace;font-size:24px;font-weight:600;color:var(--accent-2);
+    background:var(--teal-soft);border:1px solid var(--line);border-radius:10px;padding:11px 13px;text-align:center}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  /* IVA segmented */
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{display:block;text-align:center;border:1px solid var(--line);border-radius:11px;padding:12px 6px;cursor:pointer;background:#fff;transition:.15s}
+  .seg label .pct{font-family:"Geist Mono",monospace;font-weight:600;font-size:18px;display:block}
+  .seg label .who{font-size:11px;color:var(--ink-soft);margin-top:2px;display:block;line-height:1.2}
+  .seg label:hover{border-color:var(--accent)}
+  .seg input:checked + label{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px -8px rgba(13,90,82,.7)}
+  .seg input:checked + label .who{color:rgba(255,255,255,.82)}
+
+  .note{font-size:15px;color:var(--ink-soft);margin-top:9px;line-height:1.5}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-family:"Geist Mono",monospace;font-size:14px;font-weight:600;
+    background:var(--teal-soft);color:var(--accent-2);border-radius:20px;padding:6px 13px;margin-top:10px}
+
+  /* Results */
+  .results .panel-head{background:var(--ink)}
+  .results .panel-head h2{color:var(--paper-2)}
+  .results .panel-head .num{background:var(--amber)}
+  .lineitem{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line-soft)}
+  .lineitem:last-of-type{border-bottom:none}
+  .lineitem .k{font-size:17px;color:var(--ink-soft)}
+  .lineitem .k small{display:block;font-size:14px;opacity:.7;font-family:"Geist Mono",monospace}
+  .lineitem .v{font-family:"Geist Mono",monospace;font-size:18px;font-weight:500;white-space:nowrap}
+  .sub{margin:6px 0 2px;font-family:"Geist Mono",monospace;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600}
+
+  /* Línea destacada (valor final timbre) */
+  .lineitem.highlight{margin-top:8px;padding:12px 14px;border:1.5px solid var(--accent);
+    background:var(--teal-soft);border-radius:11px;border-bottom:1.5px solid var(--accent)}
+  .lineitem.highlight .k{color:var(--accent-2);font-size:17px}
+  .lineitem.highlight .k b{font-weight:700}
+  .lineitem.highlight .v{color:var(--accent-2);font-size:21px;font-weight:700}
+
+  .total{margin-top:16px;border-radius:14px;padding:17px 19px;border:1px solid var(--line)}
+  .total.sin{background:#fff}
+  .total.con{background:var(--ink);border-color:var(--ink);margin-top:12px}
+  .total .lbl{font-size:15px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-soft)}
+  .total.con .lbl{color:rgba(250,247,240,.7)}
+  .total .amt{font-family:"Geist Mono",monospace;font-weight:600;font-size:clamp(28px,5vw,36px);letter-spacing:-.02em;margin-top:4px}
+  .total.con .amt{color:#fff}
+  .total.con .amt em{font-style:normal;color:#f0a76e}
+
+  .soat-hint{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:13px 15px;
+    border:1.5px dashed var(--amber);background:var(--amber-soft);border-radius:12px;
+    font-size:15px;line-height:1.45;color:#7a3a13}
+  .soat-hint .ico{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--amber);color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:18px;line-height:1}
+  .soat-hint b{color:var(--amber)}
+
+  footer{margin-top:26px;text-align:center;font-family:"Geist Mono",monospace;font-size:13px;color:var(--ink-soft);letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="kicker">Trámites · Cesar 2026</span>
+      <h1>Liquidación de <em>Matrículas</em></h1>
+    </div>
+    <div class="stamp">
+      Fecha de hoy<br><b id="todayStamp">—</b>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ================= INPUTS ================= -->
+    <div class="inputs">
+
+      <div class="panel">
+        <div class="panel-head"><span class="num">1</span><h2>Datos del vehículo</h2></div>
+        <div class="panel-body">
+          <label class="field big-input">
+            <span class="lab">Valor del vehículo facturado</span>
+            <input type="text" inputmode="numeric" id="valorFacturado" placeholder="0" value="84.990.000">
+          </label>
+
+          <label class="field" style="margin-bottom:0">
+            <span class="lab">Referencia del vehículo</span>
+            <select id="referencia"></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="num">2</span><h2>Timbre vehicular</h2></div>
+        <div class="panel-body">
+          <label class="field">
+            <span class="lab">Fecha de factura <span class="hint">(define meses y días)</span></span>
+            <input type="date" id="fecha">
+          </label>
+          <div class="row2">
+            <div class="readout">
+              <span class="lab">Meses a matricular <span class="auto">auto</span></span>
+              <div class="ro-val" id="meses">—</div>
+            </div>
+            <div class="readout">
+              <span class="lab">Días a matricular <span class="auto">auto</span></span>
+              <div class="ro-val" id="dias">—</div>
+            </div>
+          </div>
+          <div class="pill" id="rangoPill">Rango: —</div>
+          <p class="note">Todo se calcula con la <b>fecha de factura</b>: los días que faltan del mes (contando el día de la factura) y los meses que restan hasta diciembre. El rango y el % del timbre salen del valor antes de impuesto.</p>
+          <div class="soat-hint" id="descuentoHint" style="border-color:var(--accent);background:var(--teal-soft);color:var(--accent-2)">
+            <span class="ico" style="background:var(--accent)">%</span>
+            <span>En el <b>CESAR</b> hay descuento del <b>15%</b> en GOBERNACIÓN hasta el <b>31 de julio de 2026</b>. Se aplica automáticamente al timbre según la fecha de factura.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="num">3</span><h2>Sede y servicio</h2></div>
+        <div class="panel-body">
+          <label class="field">
+            <span class="lab">Sede / modalidad (contado o pignoración)</span>
+            <select id="sede"></select>
+          </label>
+          <label class="field">
+            <span class="lab">Valor servicios matrículas</span>
+            <select id="servicio"></select>
+          </label>
+          <label class="field" style="margin-bottom:0">
+            <span class="lab">SOAT <span class="hint">(opcional)</span></span>
+            <select id="soat"></select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= RESULTS ================= -->
+    <div class="results">
+      <div class="panel">
+        <div class="panel-head"><span class="num">$</span><h2>Liquidación</h2></div>
+        <div class="panel-body">
+          <div class="sub">Vehículo</div>
+          <div class="lineitem"><span class="k">Valor factura</span><span class="v" id="rFact">—</span></div>
+          <div class="lineitem"><span class="k">Impuestos <small id="rIvaPct"></small></span><span class="v" id="rIva">—</span></div>
+          <div class="lineitem"><span class="k">Valor antes de impuesto</span><span class="v" id="rSinIva">—</span></div>
+
+          <div class="sub" style="margin-top:14px">Timbre vehicular</div>
+          <div class="lineitem"><span class="k">Valor anual <small id="rTimbrePct"></small></span><span class="v" id="rTimbreBase">—</span></div>
+          <div class="lineitem"><span class="k">Valor por fracción de meses <small id="rMesesDet"></small></span><span class="v" id="rTimbreMeses">—</span></div>
+          <div class="lineitem"><span class="k">Valor por fracción de días <small id="rDiasDet"></small></span><span class="v" id="rTimbreDias">—</span></div>
+          <div class="lineitem" id="rowDescuento" style="display:none"><span class="k">Descuento Gobernación <small id="rDescuentoDet"></small></span><span class="v" id="rDescuento">—</span></div>
+          <div class="lineitem highlight"><span class="k"><b>Valor final timbre (Impuestos)</b></span><span class="v" id="rTimbreFinal">—</span></div>
+
+          <div class="sub" style="margin-top:14px">Otros conceptos</div>
+          <div class="lineitem"><span class="k">Matrícula sede <small id="rSedeDet"></small></span><span class="v" id="rSede">—</span></div>
+          <div class="lineitem"><span class="k">Valor servicio <small id="rServDet"></small></span><span class="v" id="rServ">—</span></div>
+
+          <div class="total sin">
+            <span class="lbl">Valor total matrícula sin SOAT</span>
+            <div class="amt" id="rTotalSin">—</div>
+          </div>
+          <div class="soat-hint" id="soatHint">
+            <span class="ico">＋</span>
+            <span>Si quiere incluir el valor del SOAT, marque o despliegue la opción en el <b>numeral 3 · Sede y servicio</b>.</span>
+          </div>
+          <div class="total con" id="boxCon" style="display:none">
+            <span class="lbl">Valor total matrícula incluido SOAT <span id="rSoatLbl" style="text-transform:none;letter-spacing:0;font-weight:500"></span></span>
+            <div class="amt"><em id="rTotalCon">—</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Herramienta de liquidación · cálculos en vivo · sin conexión requerida</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- Catálogos (tomados del archivo) ----
+  // Referencia del vehículo -> IVA asociado (el % no se muestra, solo se usa para el cálculo)
+  var REFERENCIAS = [
+    {n:"NUEVA FRONTIER", iva:0.27},
+    {n:"V-DRIVE", iva:0.27},
+    {n:"VERSA", iva:0.27},
+    {n:"NEW VERSA", iva:0.27},
+    {n:"SENTRA", iva:0.27},
+    {n:"NEW SENTRA", iva:0.27},
+    {n:"KICKS PLAY", iva:0.27},
+    {n:"NEW KAIT", iva:0.27},
+    {n:"NEW KICKS", iva:0.27},
+    {n:"NEW QASHQAI", iva:0.27},
+    {n:"NEW QASHQAI e-Power", iva:0.05},
+    {n:"NEW X-TRAIL e-Power", iva:0.05},
+    {n:"PATHFINDER", iva:0.27},
+    {n:"AMBULANCIAS/OTROS", iva:0.16}
+  ];
+  // ordenar alfabéticamente
+  REFERENCIAS.sort(function(a,b){ return a.n.localeCompare(b.n,'es'); });
+
+  var SEDES = [
+    {n:"Contado Valledupar", v:300200},
+    {n:"Pignoración Valledupar", v:355800},
+    {n:"Contado La Paz", v:218800},
+    {n:"Pignorado La Paz", v:280000},
+    {n:"Contado San Diego", v:300000},
+    {n:"Pignorado San Diego", v:355600}
+  ];
+  var SERVICIOS = [
+    {n:"Serv. Valledupar", v:257000},
+    {n:"Serv. La Paz", v:287000},
+    {n:"Serv. San Diego", v:295000}
+  ];
+  var SOATS = [
+    {n:"Sin SOAT", v:0},
+    {n:"AUTOMOVIL", v:544700},
+    {n:"KICKS", v:946600},
+    {n:"FRONTIER", v:946600},
+    {n:"QASHQAI", v:792800},
+    {n:"XTRAIL", v:797300},
+    {n:"PATHFINDER", v:1067300}
+  ];
+  // Descuento vigente en el Cesar sobre el timbre (Gobernación) hasta el 31 de julio de 2026
+  var DESCUENTO_GOBERNACION = { pct:0.15, hasta:"2026-07-31", texto:"En el CESAR hay descuento del 15% en GOBERNACIÓN hasta el 31 de julio de 2026" };
+  // Rangos de timbre según valor SIN IVA
+  var RANGOS = [
+    {max:57349000,        pct:0.015, txt:"Hasta $57.349.000"},
+    {max:129032000,       pct:0.025, txt:"$57.349.000 – $129.032.000"},
+    {max:Infinity,        pct:0.035, txt:"Más de $129.032.000"}
+  ];
+
+  // ---- Helpers ----
+  var $ = function(id){ return document.getElementById(id); };
+  var cop = new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',maximumFractionDigits:0});
+  var money = function(n){ return (isFinite(n)&&n>0) ? cop.format(Math.round(n)) : "$0"; };
+  function soloDigitos(s){ return (s||"").replace(/[^\d]/g,""); }
+  function fmtMiles(s){ var d=soloDigitos(s); return d ? Number(d).toLocaleString('es-CO') : ""; }
+
+  function fill(sel, arr){
+    arr.forEach(function(o,i){
+      var op=document.createElement('option');
+      op.value=i; op.textContent=o.n + (o.v? " — "+cop.format(o.v) : "");
+      sel.appendChild(op);
+    });
+  }
+  // referencia: solo el nombre, sin mostrar el %
+  REFERENCIAS.forEach(function(o,i){
+    var op=document.createElement('option');
+    op.value=i; op.textContent=o.n;
+    $('referencia').appendChild(op);
+  });
+  // dejar como predeterminada la referencia general más común si existe
+  (function(){
+    for(var i=0;i<REFERENCIAS.length;i++){ if(REFERENCIAS[i].n==="NEW KICKS"){ $('referencia').selectedIndex=i; return; } }
+  })();
+
+  fill($('sede'), SEDES);
+  fill($('servicio'), SERVICIOS);
+  fill($('soat'), SOATS);
+  $('soat').selectedIndex=0;
+
+  // ---- Fecha / meses / días ----
+  function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); } // m: 0-11
+  var hoy = new Date();
+  $('todayStamp').textContent = hoy.toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
+  var iso = hoy.toISOString().slice(0,10);
+  $('fecha').value = iso;
+
+  function setMesesDiasFromDate(){
+    var d = $('fecha').valueAsDate;
+    if(!d){ return; }
+    // usar componentes UTC para evitar desfase de zona horaria del input date
+    var y=d.getUTCFullYear(), m=d.getUTCMonth(), day=d.getUTCDate();
+    var meses = 12 - (m+1);                 // meses restantes del año
+    var dias  = daysInMonth(y,m) - day + 1; // días restantes del mes, incluyendo el día de matrícula
+    if(meses<0) meses=0; if(dias<0) dias=0;
+    $('meses').textContent = meses;
+    $('dias').textContent  = dias;
+  }
+  setMesesDiasFromDate();
+
+  // ---- Cálculo principal ----
+  function calc(){
+    var valor = parseFloat(soloDigitos($('valorFacturado').value))||0;
+    var ref   = REFERENCIAS[parseInt($('referencia').value,10)];
+    var iva   = ref.iva;
+    var sinIva = valor>0 ? valor/(1+iva) : 0;
+    var ivaMonto = valor - sinIva;
+
+    // rango automático por valor antes de impuesto
+    var rango = RANGOS[0];
+    for(var i=0;i<RANGOS.length;i++){ if(sinIva<=RANGOS[i].max){ rango=RANGOS[i]; break; } }
+
+    var meses = parseFloat($('meses').textContent)||0;
+    var dias  = parseFloat($('dias').textContent)||0;
+
+    var baseAnual   = sinIva * rango.pct;          // F14
+    var mensual     = baseAnual/12;                // I10
+    var diario      = mensual/30;                  // I12
+    var porMeses    = mensual*meses;               // I11
+    var porDias     = diario*dias;                 // I12*B16
+    var timbreBruto = porMeses + porDias;          // I14 antes de descuento
+
+    // Descuento vigente del 15% en Gobernación (Cesar) según fecha de factura
+    var fechaFactura = $('fecha').valueAsDate;
+    var aplicaDescuento = false;
+    if(fechaFactura){
+      var limite = new Date(DESCUENTO_GOBERNACION.hasta+"T23:59:59Z");
+      aplicaDescuento = fechaFactura.getTime() <= limite.getTime();
+    }
+    var descuentoMonto = aplicaDescuento ? timbreBruto*DESCUENTO_GOBERNACION.pct : 0;
+    var timbreFinal = timbreBruto - descuentoMonto;
+
+    var sede = SEDES[parseInt($('sede').value,10)];
+    var serv = SERVICIOS[parseInt($('servicio').value,10)];
+    var soat = SOATS[parseInt($('soat').value,10)];
+
+    var totalSin = timbreFinal + sede.v + serv.v;  // H35
+    var totalCon = totalSin + soat.v;              // L14
+
+    // ---- Render ----
+    $('rFact').textContent      = money(valor);
+    $('rIvaPct').textContent    = "("+Math.round(iva*100)+"%)";
+    $('rIva').textContent       = money(ivaMonto);
+    $('rSinIva').textContent    = money(sinIva);
+
+    $('rangoPill').textContent  = "Rango: "+rango.txt+"  ·  "+(rango.pct*100).toFixed(1).replace('.0','')+"%";
+    $('rTimbrePct').textContent = "("+(rango.pct*100).toFixed(1).replace('.0','')+"%)";
+    $('rTimbreBase').textContent= money(baseAnual);
+    $('rMesesDet').textContent  = meses+" mes(es) × "+money(mensual);
+    $('rTimbreMeses').textContent=money(porMeses);
+    $('rDiasDet').textContent   = dias+" día(s) × "+money(diario);
+    $('rTimbreDias').textContent= money(porDias);
+    if(aplicaDescuento){
+      $('rowDescuento').style.display = "";
+      $('rDescuentoDet').textContent = "("+(DESCUENTO_GOBERNACION.pct*100)+"% hasta 31/jul/2026)";
+      $('rDescuento').textContent = "-"+money(descuentoMonto);
+    } else {
+      $('rowDescuento').style.display = "none";
+    }
+    $('rTimbreFinal').textContent=money(timbreFinal);
+
+    $('rSedeDet').textContent   = sede.n;
+    $('rSede').textContent      = money(sede.v);
+    $('rServDet').textContent   = serv.n;
+    $('rServ').textContent      = money(serv.v);
+
+    $('rTotalSin').textContent  = money(totalSin);
+    if(soat.v>0){
+      $('boxCon').style.display = "";
+      $('soatHint').style.display = "none";
+      $('rSoatLbl').textContent = "· "+soat.n;
+      $('rTotalCon').textContent = money(totalCon);
+    } else {
+      $('boxCon').style.display = "none";
+      $('soatHint').style.display = "";
+    }
+  }
+
+  // ---- Listeners ----
+  $('fecha').addEventListener('input', function(){ setMesesDiasFromDate(); calc(); });
+
+  // valor del vehículo: reformatea con puntos de miles mientras se escribe
+  $('valorFacturado').addEventListener('input', function(){
+    var el=this, d=soloDigitos(el.value);
+    el.value = d ? Number(d).toLocaleString('es-CO') : "";
+    // mantener el cursor al final (suficiente para este campo)
+    try{ el.setSelectionRange(el.value.length, el.value.length); }catch(e){}
+    calc();
+  });
+
+  ['referencia','sede','servicio','soat'].forEach(function(id){
+    $(id).addEventListener('input', calc);
+  });
+
+  // normalizar el valor inicial por si viene sin puntos
+  $('valorFacturado').value = fmtMiles($('valorFacturado').value);
+
+  calc();
+})();
+</script>
+</body>
+</html>
+
+ 
