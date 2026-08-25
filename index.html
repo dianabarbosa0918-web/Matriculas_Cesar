@@ -175,10 +175,6 @@
           </div>
           <div class="pill" id="rangoPill">Rango: —</div>
           <p class="note">Todo se calcula con la <b>fecha de factura</b>: solo se tienen en cuenta los <b>meses</b>, sin fracciones de día. El mes de la factura cuenta completo; por ejemplo, si se factura el 31 de julio, se cuentan julio, agosto, septiembre, octubre, noviembre y diciembre (6 meses). El rango y el % del timbre salen del valor antes de impuesto.</p>
-          <div class="soat-hint" id="descuentoHint" style="border-color:var(--accent);background:var(--teal-soft);color:var(--accent-2)">
-            <span class="ico" style="background:var(--accent)">%</span>
-            <span>En el <b>CESAR</b> hay descuento del <b>15%</b> en GOBERNACIÓN hasta el <b>31 de julio de 2026</b>. Se aplica automáticamente al timbre según la fecha de factura.</span>
-          </div>
         </div>
       </div>
 
@@ -214,7 +210,6 @@
           <div class="sub" style="margin-top:14px">Timbre vehicular</div>
           <div class="lineitem"><span class="k">Valor anual <small id="rTimbrePct"></small></span><span class="v" id="rTimbreBase">—</span></div>
           <div class="lineitem"><span class="k">Valor por fracción de meses <small id="rMesesDet"></small></span><span class="v" id="rTimbreMeses">—</span></div>
-          <div class="lineitem" id="rowDescuento" style="display:none"><span class="k">Descuento Gobernación <small id="rDescuentoDet"></small></span><span class="v" id="rDescuento">—</span></div>
           <div class="lineitem highlight"><span class="k"><b>Valor final timbre (Impuestos)</b></span><span class="v" id="rTimbreFinal">—</span></div>
 
           <div class="sub" style="margin-top:14px">Otros conceptos</div>
@@ -293,8 +288,6 @@
     {n:"XTRAIL", v:797300},
     {n:"PATHFINDER", v:1067300}
   ];
-  // Descuento vigente en el Cesar sobre el timbre (Gobernación) hasta el 31 de julio de 2026
-  var DESCUENTO_GOBERNACION = { pct:0.15, hasta:"2026-07-31", texto:"En el CESAR hay descuento del 15% en GOBERNACIÓN hasta el 31 de julio de 2026" };
   // Rangos de timbre según valor SIN IVA
   var RANGOS = [
     {max:57349000,        pct:0.015, txt:"Hasta $57.349.000"},
@@ -367,17 +360,7 @@
     var baseAnual   = sinIva * rango.pct;          // F14
     var mensual     = baseAnual/12;                // I10
     var porMeses    = mensual*meses;               // I11
-    var timbreBruto = porMeses;                    // I14 antes de descuento
-
-    // Descuento vigente del 15% en Gobernación (Cesar) según fecha de factura
-    var fechaFactura = $('fecha').valueAsDate;
-    var aplicaDescuento = false;
-    if(fechaFactura){
-      var limite = new Date(DESCUENTO_GOBERNACION.hasta+"T23:59:59Z");
-      aplicaDescuento = fechaFactura.getTime() <= limite.getTime();
-    }
-    var descuentoMonto = aplicaDescuento ? timbreBruto*DESCUENTO_GOBERNACION.pct : 0;
-    var timbreFinal = timbreBruto - descuentoMonto;
+    var timbreFinal = porMeses;                    // I14
 
     var sede = SEDES[parseInt($('sede').value,10)];
     var serv = SERVICIOS[parseInt($('servicio').value,10)];
@@ -397,13 +380,6 @@
     $('rTimbreBase').textContent= money(baseAnual);
     $('rMesesDet').textContent  = meses+" mes(es) × "+money(mensual);
     $('rTimbreMeses').textContent=money(porMeses);
-    if(aplicaDescuento){
-      $('rowDescuento').style.display = "";
-      $('rDescuentoDet').textContent = "("+(DESCUENTO_GOBERNACION.pct*100)+"% hasta 31/jul/2026)";
-      $('rDescuento').textContent = "-"+money(descuentoMonto);
-    } else {
-      $('rowDescuento').style.display = "none";
-    }
     $('rTimbreFinal').textContent=money(timbreFinal);
 
     $('rSedeDet').textContent   = sede.n;
@@ -448,5 +424,5 @@
 </body>
 </html>
 
- 
 
+        
